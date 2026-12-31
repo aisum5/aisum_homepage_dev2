@@ -167,6 +167,8 @@ const E=document.querySelector('.gl'),c=E.querySelector('.gb'),g=c.getContext('2
 const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),BL=v('--blue'),SK=v('--sky'),MD=v('--mid'),G1=v('--g1'),G2=v('--g2'),WH=v('--white'),IN=v('--ink'),v0=v('--g0'),FF=getComputedStyle(document.body).fontFamily;
 const T0=-31*Math.PI/180,C0=Math.cos(T0),S0=Math.sin(T0),RD=Math.PI/180,PI=Math.PI;
 const CN=[['South Korea',127.8,36.4,8,-1,-.7],['Thailand',101,15.5,8,-1,0],['Indonesia',114,-1.5,10,1,1.5],['United States',-98,39,18,1,-1.9]];
+// 날아가는 순서: 한국, 미국, 태국, 인도네시아
+const OR=[0,2,3,1];
 const pre=(o,a)=>{const l=((o-181+540)%360-180)*.5*RD,f=a*.66*RD;return[l,Math.sin(f),Math.cos(f)]},D=[],CD=[[],[],[],[]];
 for(let i=0;i<M.length;i+=3){const o=M[i],a=M[i+1];if(a<-56||a>84||o<-150&&a>15&&a<25)continue;let n=-1;if(M[i+2]){n=o<0?3:a>30?0:o<106&&a>5?1:2;CD[n].push([o,a])}D.push([...pre(o,a),n,n<0?0:Math.hypot((o-CN[n][1])*Math.cos(a*RD),a-CN[n][2])])}
 const view=(p,L)=>{const d=p[0]-L,k=Math.cos(d);return[p[2]*Math.sin(d),C0*p[1]-S0*p[2]*k,S0*p[1]+C0*p[2]*k]};
@@ -176,7 +178,7 @@ CN.forEach((k,n)=>B.push({n,p:pre(k[1],k[2]),a:[.3,.26,.2,.24][n]}));const P0=6.
 const lay=()=>{const k=Math.min(devicePixelRatio,2);W=E.clientWidth;H=E.clientHeight;bot=H-SN.offsetHeight;E.style.setProperty('--snh',SN.offsetHeight+'px');c.width=W*k;c.height=H*k;g.setTransform(k,0,0,k,0,0);const top=A.getBoundingClientRect().bottom-E.getBoundingClientRect().top+(W<700?36:26);R=W<700?Math.min(W*.66,(bot-top)/.78):Math.min(W*.46,(bot-top)/.76);R=Math.max(80,R);cx=W/2;cy=top+R;HB=[0,.52,.854];hub.classList.add('ok');hub.style.fontSize=Math.min(66,Math.max(26,R*.125))+'px';hub.style.left=cx+'px';hub.style.top=cy-R*.52+hub.offsetHeight*.95+'px';draw()};
 const X=q=>cx+q[0]*R,Y=q=>cy-q[1]*R;
 const arc=(b,w,al)=>{const d=Math.min(.999,Math.max(-.999,HB[0]*b[0]+HB[1]*b[1]+HB[2]*b[2])),O=Math.acos(d),s=Math.sin(O);return u=>{const p=Math.sin((1-u)*O)/s,q=Math.sin(u*O)/s,h=1+al*Math.min(1.3,O)*Math.sin(PI*u);return[(HB[0]*p+b[0]*q)*h,(HB[1]*p+b[1]*q)*h,HB[2]*p+b[2]*q]}};
-const draw=()=>{g.clearRect(0,0,W,H);const t0=T%P0;out=still?1:Math.min(1,(P0-t0)/.7);for(let n=0;n<4;n++){const q=t0-.5-n*.6,k=q-GO;fly[n]=still?1:Math.min(1,Math.max(0,q/GO));heat[n]=still?1:k>0?Math.min(1,k*5)*out:0;born[n]=still?-9:k>0?T-k:T+9}
+const draw=()=>{g.clearRect(0,0,W,H);const t0=T%P0;out=still?1:Math.min(1,(P0-t0)/.7);for(let n=0;n<4;n++){const q=t0-.5-OR[n]*.6,k=q-GO;fly[n]=still?1:Math.min(1,Math.max(0,q/GO));heat[n]=still?1:k>0?Math.min(1,k*5)*out:0;born[n]=still?-9:k>0?T-k:T+9}
 const L=still?0:.07*Math.sin(T*2*PI/16);
 let f=g.createRadialGradient(cx,cy-R*.5,R*.05,cx,cy,R);f.addColorStop(0,G1);f.addColorStop(1,G2);g.globalAlpha=1;g.fillStyle=f;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.strokeStyle=SK;g.globalAlpha=.55;g.lineWidth=1;g.stroke();
 const r=Math.max(.75,R*.0025),P=[[],[],[],[]],Q=[];for(const p of D){const q=view(p,L);if(q[2]<.02)continue;const x=X(q),y=Y(q);if(y>H+4||x<-4||x>W+4)continue;if(p[3]<0)P[Math.min(3,q[2]*4|0)].push(x,y);else Q.push([x,y,q[2],p[3],p[4]])}
